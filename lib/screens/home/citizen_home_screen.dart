@@ -5,7 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../core/theme/resqnet_theme.dart';
 import '../../models/emergency_model.dart';
 import '../../services/auth_service.dart';
-import '../../widgets/resqnet_app_bar.dart';
+import '../../widgets/resqnet_asset_icon.dart';
 import '../../widgets/resqnet_card.dart';
 import '../../widgets/resqnet_states.dart';
 import '../../widgets/status_badge.dart';
@@ -13,6 +13,11 @@ import '../map/disaster_map_screen.dart';
 import '../reports/my_reports_screen.dart';
 import '../reports/report_details_screen.dart';
 import '../sos/emergency_type_screen.dart';
+import '../../widgets/notification_bell.dart';
+import '../emergency_help/emergency_help_screen.dart';
+import '../emergency_help/hospitals_screen.dart';
+import '../emergency_help/shelters_screen.dart';
+import '../profile/profile_screen.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -22,22 +27,6 @@ String _text(_Json data, String key, [String fallback = 'Not available']) {
 }
 
 DateTime? _date(dynamic value) => value is Timestamp ? value.toDate() : null;
-
-void _openPlaceholder(BuildContext context, String title, String message) {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => Theme(
-        data: ResqnetTheme.light,
-        child: Scaffold(
-          backgroundColor: ResqnetColors.bg,
-          appBar: ResqnetAppBar(title: title),
-          body: _Placeholder(message),
-        ),
-      ),
-    ),
-  );
-}
 
 void _openSos(BuildContext context) => Navigator.push(
       context,
@@ -61,12 +50,6 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
         _visited.add(tab);
       });
 
-  Future<void> _logout() async {
-    await AuthService().logout();
-    if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -83,21 +66,9 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
             _visited.contains(2)
                 ? MyReportsScreen(onReport: () => _openSos(context))
                 : const SizedBox(),
-            Scaffold(
-              backgroundColor: ResqnetColors.bg,
-              appBar: const ResqnetAppBar(
-                title: 'Profile',
-                automaticallyImplyLeading: false,
-              ),
-              body: _Placeholder(
-                'Profile settings are not built yet.',
-                action: OutlinedButton.icon(
-                  onPressed: _logout,
-                  icon: const Icon(Icons.logout),
-                  label: const Text('Log out'),
-                ),
-              ),
-            ),
+            _visited.contains(3)
+                ? const ProfileScreen()
+                : const SizedBox(),
           ],
         ),
         bottomNavigationBar: Container(
@@ -314,19 +285,7 @@ class _HomeTabState extends State<_HomeTab> {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Notifications',
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: const Icon(
-                    Icons.notifications_outlined,
-                    color: Colors.white,
-                  ),
-                  onPressed: () => _openPlaceholder(
-                    context,
-                    'Notifications',
-                    'Notifications are not built yet.',
-                  ),
-                ),
+                const NotificationBell(iconColor: Colors.white),
                 IconButton(
                   tooltip: 'Profile',
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -732,11 +691,17 @@ class _HomeTabState extends State<_HomeTab> {
           Container(
             width: 44,
             height: 44,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: ResqnetColors.navyTint,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.map_outlined, color: ResqnetColors.navy),
+            child: const ResqnetAssetIcon(
+              assetPath: 'assets/images/live_map.png',
+              fallbackIcon: Icons.map_outlined,
+              fallbackColor: ResqnetColors.navy,
+              size: 30,
+            ),
           ),
           const SizedBox(width: ResqnetSpacing.md),
           const Expanded(
@@ -770,7 +735,12 @@ class _HomeTabState extends State<_HomeTab> {
   }
 
   Widget _quickAccess() {
-    Widget tile(IconData icon, String label, VoidCallback onTap) {
+    Widget tile(
+      String assetPath,
+      IconData fallbackIcon,
+      String label,
+      VoidCallback onTap,
+    ) {
       return Expanded(
         child: ResqnetCard(
           margin: EdgeInsets.zero,
@@ -783,7 +753,12 @@ class _HomeTabState extends State<_HomeTab> {
             constraints: const BoxConstraints(minHeight: 36),
             child: Row(
               children: [
-                Icon(icon, color: ResqnetColors.navy, size: 22),
+                ResqnetAssetIcon(
+                  assetPath: assetPath,
+                  fallbackIcon: fallbackIcon,
+                  fallbackColor: ResqnetColors.navy,
+                  size: 28,
+                ),
                 const SizedBox(width: ResqnetSpacing.sm),
                 Expanded(
                   child: Text(
@@ -804,25 +779,28 @@ class _HomeTabState extends State<_HomeTab> {
       );
     }
 
-    void soon(String title) =>
-        _openPlaceholder(context, title, '$title is not built yet.');
-
     return Column(
       children: [
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              tile(Icons.assignment_outlined, 'My Reports',
-                  () => widget.onSelectTab(2)),
+              tile(
+                'assets/images/reports.png',
+                Icons.assignment_outlined,
+                'My Reports',
+                () => widget.onSelectTab(2),
+              ),
               const SizedBox(width: ResqnetSpacing.md),
               tile(
-                Icons.call_outlined,
+                'assets/images/emergency_help.png',
+                Icons.support_agent,
                 'Emergency Help',
-                () => _openPlaceholder(
+                () => Navigator.push(
                   context,
-                  'Emergency Help',
-                  'In an emergency in India, call 112.',
+                  MaterialPageRoute(
+                    builder: (_) => const EmergencyHelpScreen(),
+                  ),
                 ),
               ),
             ],
@@ -833,11 +811,25 @@ class _HomeTabState extends State<_HomeTab> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              tile(Icons.local_hospital_outlined, 'Hospitals',
-                  () => soon('Hospitals')),
+              tile(
+                'assets/images/Hospital.png',
+                Icons.local_hospital_outlined,
+                'Hospitals',
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const HospitalsScreen()),
+                ),
+              ),
               const SizedBox(width: ResqnetSpacing.md),
-              tile(Icons.night_shelter_outlined, 'Shelters',
-                  () => soon('Shelters')),
+              tile(
+                'assets/images/Shelters.png',
+                Icons.night_shelter_outlined,
+                'Shelters',
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SheltersScreen()),
+                ),
+              ),
             ],
           ),
         ),
@@ -869,11 +861,17 @@ class _HomeTabState extends State<_HomeTab> {
               Container(
                 width: 42,
                 height: 42,
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: ResqnetColors.redSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.contact_phone, color: ResqnetColors.red),
+                child: const ResqnetAssetIcon(
+                  assetPath: 'assets/images/Phone.png',
+                  fallbackIcon: Icons.contact_phone,
+                  fallbackColor: ResqnetColors.red,
+                  size: 28,
+                ),
               ),
               const SizedBox(width: ResqnetSpacing.md),
               Expanded(
@@ -905,60 +903,6 @@ class _HomeTabState extends State<_HomeTab> {
           ),
         );
       },
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.message, {this.action});
-
-  final String message;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return ResqnetEmptyState(
-      icon: Icons.info_outline,
-      message: message,
-      actionLabel: null,
-      subtitle: null,
-    )._withAction(action);
-  }
-}
-
-extension on ResqnetEmptyState {
-  Widget _withAction(Widget? customAction) {
-    if (customAction == null) return this;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(ResqnetSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 68,
-              height: 68,
-              decoration: const BoxDecoration(
-                color: ResqnetColors.navyTint,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 34, color: ResqnetColors.navy),
-            ),
-            const SizedBox(height: ResqnetSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: ResqnetColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: ResqnetSpacing.lg),
-            customAction,
-          ],
-        ),
-      ),
     );
   }
 }

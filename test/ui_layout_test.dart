@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:resqnet_app/core/theme/resqnet_theme.dart';
 import 'package:resqnet_app/models/sos_draft.dart';
+import 'package:resqnet_app/screens/emergency_help/emergency_help_screen.dart';
+import 'package:resqnet_app/screens/profile/about_resqnet_screen.dart';
 import 'package:resqnet_app/screens/sos/emergency_details_screen.dart';
 import 'package:resqnet_app/screens/sos/emergency_type_screen.dart';
 import 'package:resqnet_app/screens/splash_screen.dart';
@@ -172,4 +174,27 @@ void main() {
 
     expect(find.text('NextScreen'), findsOneWidget);
   });
+
+  for (final size in const [Size(360, 640), Size(412, 915)]) {
+    testWidgets(
+      'EmergencyHelpScreen & AboutResqnetScreen fit at ${size.width}x${size.height} scale 1.8',
+      (tester) async {
+        await tester.binding.setSurfaceSize(size);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          _wrap(const EmergencyHelpScreen(), size, 1.8),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Emergency Help'), findsOneWidget);
+        expect(find.text('Emergency Helplines'), findsOneWidget);
+
+        await tester.pumpWidget(
+          _wrap(const AboutResqnetScreen(), size, 1.8),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('About RESQNET'), findsOneWidget);
+      },
+    );
+  }
 }

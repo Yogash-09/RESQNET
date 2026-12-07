@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/resqnet_theme.dart';
-import '../models/emergency_model.dart';
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
@@ -80,7 +79,7 @@ class StatusBadge extends StatelessWidget {
           Icons.info_outline,
         ),
       _ => (
-          muted,
+          ResqnetColors.muted,
           const Color(0xFFE2E8F0),
           Icons.help_outline,
         ),

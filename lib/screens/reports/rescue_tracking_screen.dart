@@ -24,6 +24,8 @@ class RescueTrackingScreen extends StatefulWidget {
 class _RescueTrackingScreenState extends State<RescueTrackingScreen> {
   final _map = MapController();
   late final Timer _timer;
+  bool _mapReady = false;
+  LatLng? _lastTeamPoint;
 
   @override
   void initState() {
@@ -442,11 +444,27 @@ class _RescueTrackingScreenState extends State<RescueTrackingScreen> {
   }
 
   Widget _mapWidget(LatLng teamPoint, LatLng? reportPoint) {
+    if (_mapReady &&
+        (_lastTeamPoint == null ||
+            _lastTeamPoint!.latitude != teamPoint.latitude ||
+            _lastTeamPoint!.longitude != teamPoint.longitude)) {
+      _lastTeamPoint = teamPoint;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _mapReady) {
+          _map.move(teamPoint, _map.camera.zoom);
+        }
+      });
+    }
     return FlutterMap(
-      // A new key recentres the map when the team moves
-      key: ValueKey('${teamPoint.latitude},${teamPoint.longitude}'),
       mapController: _map,
-      options: MapOptions(initialCenter: teamPoint, initialZoom: 14),
+      options: MapOptions(
+        initialCenter: teamPoint,
+        initialZoom: 14,
+        onMapReady: () {
+          _mapReady = true;
+          _lastTeamPoint = teamPoint;
+        },
+      ),
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

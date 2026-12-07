@@ -72,6 +72,17 @@ flutter:
   
   assets:
     - assets/images/google_logo.png
+    - assets/images/Ambulance.png
+    - assets/images/child_helpline.png
+    - assets/images/emergency_help.png
+    - assets/images/Fire.png
+    - assets/images/Hospital.png
+    - assets/images/live_map.png
+    - assets/images/Phone.png
+    - assets/images/reports.png
+    - assets/images/Shelters.png
+    - assets/images/SOS.png
+    - assets/images/women_helpline.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

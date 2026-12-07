@@ -133,6 +133,7 @@ class _ReviewSosScreenState extends State<ReviewSosScreen> {
       // Completes only when the server has accepted the report
       await _write!.timeout(const Duration(seconds: 15));
     } on TimeoutException {
+      _write = null;
       if (!mounted) return;
       return setState(() {
         _sending = false;

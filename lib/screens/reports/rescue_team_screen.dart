@@ -4,7 +4,6 @@ import '../../core/theme/resqnet_theme.dart';
 import '../../models/emergency_model.dart';
 import '../../models/sos_draft.dart';
 import '../../widgets/resqnet_app_bar.dart';
-import '../../widgets/resqnet_card.dart';
 import '../../widgets/resqnet_states.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/tracking_widgets.dart';
@@ -30,13 +29,10 @@ class RescueTeamScreen extends StatelessWidget {
             LiveDocument(
               path: 'emergency_reports/$reportId/assignment/current',
               builder: (data) => data == null
-                  ? const ResqnetCard(
-                      child: ResqnetEmptyState(
-                        icon: Icons.groups_outlined,
-                        message: 'No rescue team is assigned yet.',
-                        subtitle:
-                            'Team details will appear here once an assignment is recorded.',
-                      ),
+                  ? const ResqnetMessageCard(
+                      icon: Icons.groups_outlined,
+                      message:
+                          'No rescue team is assigned yet. Team details will appear here once an assignment is recorded.',
                     )
                   : _details(context, data),
             ),

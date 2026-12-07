@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -26,7 +24,7 @@ class _ReportDetailsScreenState extends State<ReportDetailsScreen> {
   late final _stream = FirebaseFirestore.instance
       .collection('emergency_reports')
       .doc(widget.reportId)
-      .snapshots();
+      .snapshots(includeMetadataChanges: true);
 
   @override
   Widget build(BuildContext context) {

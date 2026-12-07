@@ -6,7 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../services/auth_service.dart';
 
-const kRed = Color(0xFFD32F2F);
+const kRed = Color(0xFFD31F26);
 const kDarkRed = Color(0xFF8E0000);
 const kGradient = LinearGradient(
   colors: [Color(0xFFFF5252), kDarkRed],
@@ -269,8 +269,10 @@ class _RegionPhoneFieldState extends State<RegionPhoneField> {
   final _local = TextEditingController();
   String _code = '+91';
 
-  void _sync() => widget.target.text =
-      _local.text.isEmpty ? '' : '$_code${_local.text}';
+  void _sync() {
+    final digits = _local.text.replaceAll(RegExp(r'[^0-9]'), '');
+    widget.target.text = digits.isEmpty ? '' : '$_code$digits';
+  }
 
   @override
   void dispose() {

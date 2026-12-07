@@ -57,7 +57,9 @@ class ResqnetRadius {
 class ResqnetTheme {
   ResqnetTheme._();
 
-  static ThemeData get light {
+  static final ThemeData light = _buildLight();
+
+  static ThemeData _buildLight() {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(

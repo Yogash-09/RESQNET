@@ -42,7 +42,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
 
   void _load() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
+    if (uid == null) {
+      _stream = null;
+      return;
+    }
     _stream = FirebaseFirestore.instance
         .collection('emergency_reports')
         .where('userId', isEqualTo: uid)

@@ -107,7 +107,10 @@ class AuthService {
   }
 
   // 4. Save citizen profile without overwriting an existing complete profile
-  Future<void> saveCitizenProfile(UserModel user) async {
+  Future<void> saveCitizenProfile(
+    UserModel user, {
+    bool overwrite = false,
+  }) async {
     final currentUser = _auth.currentUser;
 
     if (currentUser == null || currentUser.uid != user.uid) {
@@ -115,9 +118,11 @@ class AuthService {
     }
 
     final docRef = _firestore.collection('users').doc(user.uid);
-    final existing = await docRef.get();
-    if (isProfileComplete(existing)) {
-      return;
+    if (!overwrite) {
+      final existing = await docRef.get();
+      if (isProfileComplete(existing)) {
+        return;
+      }
     }
 
     await docRef.set(user.toMap(), SetOptions(merge: true));
@@ -141,14 +146,16 @@ class AuthService {
             pendingEmail == normalizedEmail.toLowerCase())) {
       try {
         await credential.user?.linkWithCredential(pending);
-      } on FirebaseAuthException catch (e) {
-        if (e.code != 'provider-already-linked' &&
-            e.code != 'credential-already-in-use') {
-          rethrow;
-        }
-      } finally {
         _pendingGoogleCredential = null;
         _pendingGoogleEmail = null;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'provider-already-linked' ||
+            e.code == 'credential-already-in-use') {
+          _pendingGoogleCredential = null;
+          _pendingGoogleEmail = null;
+        } else {
+          rethrow;
+        }
       }
     }
 
