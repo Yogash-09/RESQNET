@@ -1,0 +1,45 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: resqnet-backend
+    runtime: python
+    plan: free
+    rootDir: resqnet-web/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run_server.py        # API + Firestore bridge in one process
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: RESQNET_SECRET                    # JWT signing key, generated for you
+        generateValue: true
+      - key: RESQNET_MOBILE_KEY                # shared by the API and the bridge
+        generateValue: true
+      - key: RESQNET_CORS_ORIGINS
+        value: https://yogash-09.github.io     # your GitHub Pages origin (no path)
+      - key: RESQNET_ENV
+        value: production
+      - key: RESQNET_SEED_DEMO_USERS           # no public demo logins (needs the hardening prompt)
+        value: "0"
+      - key: RESQNET_ADMIN_EMAIL               # your real coordinator login
+        sync: false
+      - key: RESQNET_ADMIN_PASSWORD
+        sync: false
+      - key: RESQNET_DB                        # e.g. postgresql://user:pass@host/db (Neon/Supabase)
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON     # paste the whole serviceAccountKey.json
+        sync: false
+      - key: RESQNET_AI_URL                    # public URL of resqnet-ai once created
+        sync: false
+
+  - type: web
+    name: resqnet-ai
+    runtime: python
+    plan: free
+    rootDir: resqnet-web/ai_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
