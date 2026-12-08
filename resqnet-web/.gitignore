@@ -1,0 +1,8 @@
+serviceAccountKey.json
+*service-account*.json
+.env
+*.db
+.venv/
+node_modules/
+dist/
+__pycache__/
