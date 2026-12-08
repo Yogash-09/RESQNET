@@ -53,3 +53,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+serviceAccountKey.json
+*service-account*.json
+.env
+*.db
+.venv/
+node_modules/
+dist/
+__pycache__/
