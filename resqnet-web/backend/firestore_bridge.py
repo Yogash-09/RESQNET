@@ -165,6 +165,20 @@ class Bridge:
                 r = self.http.get(f"/api/sos/{link['incident_id']}/status")
                 r.raise_for_status()
                 s = r.json()
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code == 404:
+                    # The incident no longer exists in the backend database (for example it
+                    # was reset). Forget the link; a still-Pending report is sent again.
+                    log.warning("incident #%s for %s not found; dropping stale link", link["incident_id"], doc_id)
+                    with self.lock:
+                        self.links.pop(doc_id, None)
+                    try:
+                        self.io.delete_link(doc_id)
+                    except Exception as e2:
+                        log.warning("delete link %s failed: %s", doc_id, e2)
+                else:
+                    log.warning("status %s failed: %s", doc_id, e)
+                continue
             except Exception as e:
                 log.warning("status %s failed: %s", doc_id, e)
                 continue
@@ -335,6 +349,11 @@ class FirestoreRestIO:
         r = self.http.patch(f"{self.base}/bridge_links/{quote(doc_id, safe='')}",
                             json={"fields": {k: enc(v) for k, v in link.items()}}, headers=self._headers())
         self._check(r, "save_link")
+
+    def delete_link(self, doc_id):
+        r = self.http.delete(f"{self.base}/bridge_links/{quote(doc_id, safe='')}", headers=self._headers())
+        if r.status_code != 404:
+            self._check(r, "delete_link")
 
     def write_back(self, doc_id, status, team):
         now = datetime.now(timezone.utc)
