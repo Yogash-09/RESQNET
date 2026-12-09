@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, del, getToken, Hospital, Incident, post, Resource, Shelter, Stats, Team, VolunteerOffer, VolunteerTask } from "../api";
+import { API_BASE, api, del, getToken, wsUrl, Hospital, Incident, post, Resource, Shelter, Stats, Team, VolunteerOffer, VolunteerTask } from "../api";
 import type { User } from "../App";
 import MapView, { PRIORITY_COLOR } from "./MapView";
 import IncidentPanel from "./IncidentPanel";
@@ -123,8 +123,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
     let timer: number | undefined;
     let closed = false;
     const connect = () => {
-      const proto = location.protocol === "https:" ? "wss" : "ws";
-      ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws = new WebSocket(wsUrl("/ws"));
       ws.onopen = () => setLive(true);
       ws.onclose = () => {
         setLive(false);
@@ -214,7 +213,7 @@ export default function Dashboard({ user, onLogout }: { user: User; onLogout: ()
 
   const exportCsv = async () => {
     const token = getToken();
-    const res = await fetch("/api/incidents/export.csv", {
+    const res = await fetch(`${API_BASE}/api/incidents/export.csv`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) return;

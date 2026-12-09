@@ -1,14 +1,48 @@
 """RESQNET configuration. Override with environment variables."""
 import os
 
+ENV = os.getenv("RESQNET_ENV", "development")
+IS_PRODUCTION = ENV == "production"
+
 SECRET_KEY = os.getenv("RESQNET_SECRET", "change-me-in-production")
 ALGORITHM = "HS256"
 TOKEN_MINUTES = 60 * 12
 
 DATABASE_URL = os.getenv("RESQNET_DB", "sqlite:///./resqnet.db")
+# Render/Heroku-style URLs start with postgres:// which SQLAlchemy 2 rejects.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
 
 # API key the mobile app sends in the `X-API-Key` header when posting an SOS.
 MOBILE_API_KEY = os.getenv("RESQNET_MOBILE_KEY", "resqnet-mobile-dev-key")
+
+# Browser origins allowed to call the API (comma separated). "*" only for local dev.
+CORS_ORIGINS = [o.strip() for o in os.getenv("RESQNET_CORS_ORIGINS", "*").split(",") if o.strip()]
+
+# Demo users (admin123 etc.) are created only when this is "1" (default: on in dev, off in production).
+SEED_DEMO_USERS = os.getenv("RESQNET_SEED_DEMO_USERS", "0" if IS_PRODUCTION else "1") == "1"
+# In production the first coordinator is created from these.
+ADMIN_EMAIL = os.getenv("RESQNET_ADMIN_EMAIL", "")
+ADMIN_PASSWORD = os.getenv("RESQNET_ADMIN_PASSWORD", "")
+
+# Simulated disaster data: allowed in dev, off in production unless explicitly enabled.
+ALLOW_SIMULATION = os.getenv("RESQNET_ALLOW_SIMULATION", "0" if IS_PRODUCTION else "1") == "1"
+
+
+def check_production_settings():
+    """Refuse to start in production with insecure defaults."""
+    if not IS_PRODUCTION:
+        return
+    problems = []
+    if SECRET_KEY == "change-me-in-production" or len(SECRET_KEY) < 24:
+        problems.append("RESQNET_SECRET must be set to a long random value")
+    if MOBILE_API_KEY == "resqnet-mobile-dev-key":
+        problems.append("RESQNET_MOBILE_KEY must be changed from the default")
+    if "*" in CORS_ORIGINS:
+        problems.append("RESQNET_CORS_ORIGINS must list your dashboard origin, not *")
+    if problems:
+        raise RuntimeError("Unsafe production config: " + "; ".join(problems))
+
 
 # URL of the separate Python AI triage service.
 AI_SERVICE_URL = os.getenv("RESQNET_AI_URL", "http://localhost:8001")

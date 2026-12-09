@@ -76,6 +76,7 @@ def _ensure_columns():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    config.check_production_settings()
     Base.metadata.create_all(engine)
     _ensure_columns()
     with SessionLocal() as db:
@@ -84,7 +85,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="RESQNET API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
 
 def _ai_out(a: AIAssessment) -> AIAssessmentOut:
@@ -857,6 +858,8 @@ async def complete_volunteer_task(task_id: int, db: Session = Depends(get_db),
 async def simulate_disaster(db: Session = Depends(get_db),
                             user: User = Depends(require_roles("coordinator"))):
     """Seed 12 realistic flood-scenario incidents around Pollachi for live demo."""
+    if not config.ALLOW_SIMULATION:
+        raise HTTPException(status_code=403, detail="Simulation is disabled on this server")
     scenarios = [
         ("Arun", "flood", "Family trapped on roof, rising water in Mahalingapuram", 5, 10.6590, 77.0090, 12),
         ("Priya", "flood", "வெள்ளம் வீட்டிற்குள் தண்ணீர் வருகிறது, குழந்தை சிக்கியுள்ளது", 4, 10.6620, 77.0120, 15),

@@ -155,6 +155,13 @@ export type Stats = {
   last_incident_at?: string | null;
 };
 
+// Backend URL. Empty in local dev (Vite proxies /api and /ws); set VITE_API_URL when deployed.
+export const API_BASE: string = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+export const wsUrl = (path: string) =>
+  API_BASE
+    ? `${API_BASE.replace(/^http/, "ws")}${path}`
+    : `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${path}`;
+
 const TOKEN_KEY = "resqnet_token";
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t: string | null) =>
@@ -171,7 +178,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body && !(init.body instanceof URLSearchParams)) headers["Content-Type"] = "application/json";
-  const res = await fetch(path, { ...init, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
   if (!res.ok) {
     let msg = res.statusText;
     try {
