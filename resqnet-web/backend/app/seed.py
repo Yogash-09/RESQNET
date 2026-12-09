@@ -1,4 +1,5 @@
 """Demo data around Pollachi / Coimbatore. Safe to run repeatedly."""
+from . import config
 from .auth import hash_password
 from .models import Hospital, RescueTeam, Resource, Shelter, User, VolunteerTask
 
@@ -14,7 +15,9 @@ def seed(db):
             RescueTeam(name="Team F - General", capability="general", capacity=10, available=True, latitude=10.7000, longitude=77.0000),
         ])
         db.flush()
-    if db.query(User).count() == 0:
+    if db.query(User).count() == 0 and not config.SEED_DEMO_USERS and config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
+        db.add(User(name="Coordinator", email=config.ADMIN_EMAIL, password_hash=hash_password(config.ADMIN_PASSWORD), role="coordinator"))
+    elif db.query(User).count() == 0 and config.SEED_DEMO_USERS:
         first_team = db.query(RescueTeam).order_by(RescueTeam.id).first()
         db.add_all([
             User(name="Chief Coordinator", email="admin@resqnet.local", password_hash=hash_password("admin123"), role="coordinator"),

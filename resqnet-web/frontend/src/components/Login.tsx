@@ -2,11 +2,13 @@ import { FormEvent, useState } from "react";
 import { api, post, setToken } from "../api";
 import type { User } from "../App";
 
+const SHOW_DEMO = import.meta.env.VITE_SHOW_DEMO === "1";
+
 export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("admin@resqnet.local");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState(SHOW_DEMO ? "admin@resqnet.local" : "");
+  const [password, setPassword] = useState(SHOW_DEMO ? "admin123" : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -88,7 +90,7 @@ export default function Login({ onLogin }: { onLogin: (u: User) => void }) {
         <button disabled={busy} className="w-full rounded-lg bg-red-600 py-2 font-semibold hover:bg-red-500 disabled:opacity-60">
           {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Register as volunteer"}
         </button>
-        {mode === "login" && (
+        {SHOW_DEMO && mode === "login" && (
           <div className="space-y-1.5 pt-1">
             <p className="text-[11px] text-slate-500">Quick demo fill:</p>
             <div className="flex gap-1.5 text-[11px]">
