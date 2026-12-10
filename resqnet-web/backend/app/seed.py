@@ -15,9 +15,18 @@ def seed(db):
             RescueTeam(name="Team F - General", capability="general", capacity=10, available=True, latitude=10.7000, longitude=77.0000),
         ])
         db.flush()
-    if db.query(User).count() == 0 and not config.SEED_DEMO_USERS and config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
-        db.add(User(name="Coordinator", email=config.ADMIN_EMAIL, password_hash=hash_password(config.ADMIN_PASSWORD), role="coordinator"))
-    elif db.query(User).count() == 0 and config.SEED_DEMO_USERS:
+    if config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
+        # The environment is the source of truth for the coordinator login:
+        # create it if missing, otherwise make sure it is a coordinator with this password.
+        email = config.ADMIN_EMAIL.strip().lower()
+        admin = db.query(User).filter(User.email == email).first()
+        if admin is None:
+            db.add(User(name="Coordinator", email=email, password_hash=hash_password(config.ADMIN_PASSWORD), role="coordinator"))
+        else:
+            admin.role = "coordinator"
+            admin.password_hash = hash_password(config.ADMIN_PASSWORD)
+        db.flush()
+    if db.query(User).count() == 0 and config.SEED_DEMO_USERS:
         first_team = db.query(RescueTeam).order_by(RescueTeam.id).first()
         db.add_all([
             User(name="Chief Coordinator", email="admin@resqnet.local", password_hash=hash_password("admin123"), role="coordinator"),
