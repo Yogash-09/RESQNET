@@ -80,6 +80,7 @@ class WelcomeScreen extends StatelessWidget {
                         label: const Text('Log In'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
+                          backgroundColor: Colors.transparent,
                           side: const BorderSide(color: Colors.white),
                           minimumSize: const Size.fromHeight(54),
                         ),
