@@ -1,0 +1,17 @@
+name: Keep backend awake
+
+# Render's free web service sleeps after ~15 minutes without traffic, and the
+# Firestore bridge only runs while it is awake. This pings it so SOS reports keep flowing.
+# GitHub may delay scheduled runs and pauses them after 60 days without repo activity.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.RESQNET_API_URL != '' }}
+    steps:
+      - name: Ping /api/health
+        run: curl -fsS --retry 3 --retry-delay 5 --max-time 90 "${{ vars.RESQNET_API_URL }}/api/health"
